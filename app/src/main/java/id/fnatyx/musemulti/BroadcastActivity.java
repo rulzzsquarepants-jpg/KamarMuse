@@ -34,7 +34,6 @@ import android.widget.Toast;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -526,8 +525,7 @@ public class BroadcastActivity extends Activity {
             this.resultDetail.setText(Lang.tr(this, snapshot.total + " dari " + snapshot.total + " akun menerima pesan."));
         } else if (z2) {
             this.resultTitle.setText(Lang.tr(this, "Sebagian terkirim"));
-            this.resultDetail.setText(Lang.tr(this, snapshot.ok + " terkirim, " + snapshot.fail + " gagal dari " + snapshot.total + " akun." + (strTrim.isEmpty() ? "" : "
-" + strTrim)));
+            this.resultDetail.setText(Lang.tr(this, snapshot.ok + " terkirim, " + snapshot.fail + " gagal dari " + snapshot.total + " akun." + (strTrim.isEmpty() ? "" : "\n" + strTrim)));
         } else {
             TextView textView2 = this.resultTitle;
             if (snapshot.wake) {
@@ -536,8 +534,7 @@ public class BroadcastActivity extends Activity {
                 str = "Pesan gagal terkirim";
             }
             textView2.setText(Lang.tr(this, str));
-            this.resultDetail.setText(Lang.tr(this, "0 terkirim, " + snapshot.fail + " gagal dari " + snapshot.total + " akun." + (strTrim.isEmpty() ? "" : "
-" + strTrim)));
+            this.resultDetail.setText(Lang.tr(this, "0 terkirim, " + snapshot.fail + " gagal dari " + snapshot.total + " akun." + (strTrim.isEmpty() ? "" : "\n" + strTrim)));
         }
         this.resultOverlay.setAlpha(0.0f);
         this.resultOverlay.setVisibility(0);
