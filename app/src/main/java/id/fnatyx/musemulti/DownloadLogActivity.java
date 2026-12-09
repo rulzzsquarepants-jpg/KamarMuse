@@ -13,7 +13,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-/* JADX INFO: loaded from: classes.dex */
 public class DownloadLogActivity extends Activity {
     private LinearLayout content;
     private boolean createdDark;
@@ -22,18 +21,18 @@ public class DownloadLogActivity extends Activity {
     private ScrollView scroll;
     private AppTheme theme;
 
-    @Override // android.app.Activity, android.view.ContextThemeWrapper, android.content.ContextWrapper
+    @Override
     protected void attachBaseContext(Context context) {
         super.attachBaseContext(AppTheme.pinnedContext(context));
     }
 
-    @Override // android.app.Activity
+    @Override
     public void finish() {
         super.finish();
         NavAnim.pop(this);
     }
 
-    @Override // android.app.Activity
+    @Override
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
         this.density = getResources().getDisplayMetrics().density;
@@ -63,12 +62,7 @@ public class DownloadLogActivity extends Activity {
         gradientDrawable.setStroke(dp(1), this.theme.pillGlassStroke);
         textView.setBackground(gradientDrawable);
         textView.setLayoutParams(new LinearLayout.LayoutParams(dp(38), dp(38)));
-        textView.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.DownloadLogActivity$$ExternalSyntheticLambda0
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view) {
-                this.f$0.m37lambda$onCreate$0$idfnatyxmusemultiDownloadLogActivity(view);
-            }
-        });
+        textView.setOnClickListener(view -> finish());
         linearLayout2.addView(textView);
         LinearLayout linearLayout3 = new LinearLayout(this);
         linearLayout3.setOrientation(1);
@@ -104,12 +98,7 @@ public class DownloadLogActivity extends Activity {
         linearLayout.addView(this.scroll);
     }
 
-    /* JADX INFO: renamed from: lambda$onCreate$0$id-fnatyx-musemulti-DownloadLogActivity, reason: not valid java name */
-    /* synthetic */ void m37lambda$onCreate$0$idfnatyxmusemultiDownloadLogActivity(View view) {
-        finish();
-    }
-
-    @Override // android.app.Activity
+    @Override
     protected void onResume() {
         super.onResume();
         AppTheme appThemeOf = AppTheme.of(this);
@@ -138,11 +127,12 @@ public class DownloadLogActivity extends Activity {
         linearLayout.setGravity(8388629);
         linearLayout.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
         TextView textViewPillButton = pillButton(Lang.tr(this, "Salin"));
-        textViewPillButton.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.DownloadLogActivity$$ExternalSyntheticLambda1
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view) {
-                this.f$0.m36lambda$buildContent$1$idfnatyxmusemultiDownloadLogActivity(all, view);
+        textViewPillButton.setOnClickListener(view -> {
+            ClipboardManager clipboardManager = (ClipboardManager) getSystemService("clipboard");
+            if (clipboardManager != null) {
+                clipboardManager.setPrimaryClip(ClipData.newPlainText("log unduhan", all));
             }
+            Toast.makeText(this, Lang.tr(this, "Log disalin"), Toast.LENGTH_SHORT).show();
         });
         linearLayout.addView(textViewPillButton);
         this.content.addView(linearLayout);
@@ -161,21 +151,7 @@ public class DownloadLogActivity extends Activity {
         textView2.setPadding(dp(12), dp(10), dp(12), dp(10));
         scrollView.addView(textView2);
         this.content.addView(scrollView);
-        scrollView.post(new Runnable() { // from class: id.fnatyx.musemulti.DownloadLogActivity$$ExternalSyntheticLambda2
-            @Override // java.lang.Runnable
-            public final void run() {
-                scrollView.fullScroll(130);
-            }
-        });
-    }
-
-    /* JADX INFO: renamed from: lambda$buildContent$1$id-fnatyx-musemulti-DownloadLogActivity, reason: not valid java name */
-    /* synthetic */ void m36lambda$buildContent$1$idfnatyxmusemultiDownloadLogActivity(String str, View view) {
-        ClipboardManager clipboardManager = (ClipboardManager) getSystemService("clipboard");
-        if (clipboardManager != null) {
-            clipboardManager.setPrimaryClip(ClipData.newPlainText("log unduhan", str));
-        }
-        Toast.makeText(this, Lang.tr(this, "Log disalin"), 0).show();
+        scrollView.post(() -> scrollView.fullScroll(130));
     }
 
     private TextView pillButton(String str) {

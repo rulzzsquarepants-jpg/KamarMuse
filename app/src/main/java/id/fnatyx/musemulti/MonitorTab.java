@@ -15,7 +15,6 @@ import android.text.SpannableString;
 import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 import android.view.View;
-import android.widget.CompoundButton;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -30,7 +29,6 @@ import java.util.Date;
 import java.util.Iterator;
 import java.util.Locale;
 
-/* JADX INFO: loaded from: classes.dex */
 final class MonitorTab implements TabPage {
     private static final Class<?>[] ACCOUNTS = {Acc1Activity.class, Acc2Activity.class, Acc3Activity.class, Acc4Activity.class, Acc5Activity.class, Acc6Activity.class, Acc7Activity.class, Acc8Activity.class, Acc9Activity.class, Acc10Activity.class};
     private static final String PREFS = "slot_names";
@@ -94,17 +92,17 @@ final class MonitorTab implements TabPage {
         this.root.addView(linearLayout);
     }
 
-    @Override // id.fnatyx.musemulti.TabPage
+    @Override
     public View view() {
         return this.root;
     }
 
-    @Override // id.fnatyx.musemulti.TabPage
+    @Override
     public void onShow() {
         buildList();
     }
 
-    @Override // id.fnatyx.musemulti.TabPage
+    @Override
     public void onHide() {
     }
 
@@ -124,7 +122,7 @@ final class MonitorTab implements TabPage {
         Iterator<Integer> it = SlotStore.linkedSlots(this.host, SLOT_COUNT).iterator();
         boolean z = false;
         while (it.hasNext()) {
-            View viewBuildCard = buildCard(it.next().intValue());
+            View viewBuildCard = buildCard(it.next());
             LinearLayout.LayoutParams layoutParams3 = new LinearLayout.LayoutParams(-1, -2);
             layoutParams3.topMargin = dp(12);
             viewBuildCard.setLayoutParams(layoutParams3);
@@ -171,23 +169,15 @@ final class MonitorTab implements TabPage {
         this.theme.styleNotificationSwitch(r1);
         r1.setChecked(SlotStore.accNotifyEnabled(this.host));
         r1.setLayoutParams(new LinearLayout.LayoutParams(-2, -2));
-        r1.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: id.fnatyx.musemulti.MonitorTab$$ExternalSyntheticLambda0
-            @Override // android.widget.CompoundButton.OnCheckedChangeListener
-            public final void onCheckedChanged(CompoundButton compoundButton, boolean z) {
-                this.f$0.m73lambda$buildNotifyCard$0$idfnatyxmusemultiMonitorTab(compoundButton, z);
+        r1.setOnCheckedChangeListener((compoundButton, z) -> {
+            if (z) {
+                enableAccNotify();
+            } else {
+                SlotStore.setAccNotifyEnabled(this.host, false);
             }
         });
         linearLayout.addView(r1);
         return linearLayout;
-    }
-
-    /* JADX INFO: renamed from: lambda$buildNotifyCard$0$id-fnatyx-musemulti-MonitorTab, reason: not valid java name */
-    /* synthetic */ void m73lambda$buildNotifyCard$0$idfnatyxmusemultiMonitorTab(CompoundButton compoundButton, boolean z) {
-        if (z) {
-            enableAccNotify();
-        } else {
-            SlotStore.setAccNotifyEnabled(this.host, false);
-        }
     }
 
     private View buildDownloadLogCard() {
@@ -222,19 +212,11 @@ final class MonitorTab implements TabPage {
         textView3.setGravity(17);
         textView3.setPadding(dp(6), 0, 0, dp(3));
         linearLayout.addView(textView3);
-        linearLayout.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.MonitorTab$$ExternalSyntheticLambda1
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view) {
-                this.f$0.m72lambda$buildDownloadLogCard$1$idfnatyxmusemultiMonitorTab(view);
-            }
+        linearLayout.setOnClickListener(view -> {
+            this.host.startActivity(new Intent(this.host, DownloadLogActivity.class));
+            NavAnim.push(this.host);
         });
         return linearLayout;
-    }
-
-    /* JADX INFO: renamed from: lambda$buildDownloadLogCard$1$id-fnatyx-musemulti-MonitorTab, reason: not valid java name */
-    /* synthetic */ void m72lambda$buildDownloadLogCard$1$idfnatyxmusemultiMonitorTab(View view) {
-        this.host.startActivity(new Intent(this.host, (Class<?>) DownloadLogActivity.class));
-        NavAnim.push(this.host);
     }
 
     private void enableAccNotify() {
@@ -259,7 +241,7 @@ final class MonitorTab implements TabPage {
         if (iArr.length > 0 && iArr[0] == 0) {
             applyAccNotifyOn();
         } else {
-            Toast.makeText(this.host, Lang.tr(this.host, "Izin notifikasi ditolak, notifikasi akun tetap mati"), 0).show();
+            Toast.makeText(this.host, Lang.tr(this.host, "Izin notifikasi ditolak, notifikasi akun tetap mati"), Toast.LENGTH_SHORT).show();
         }
         buildList();
     }
@@ -267,8 +249,6 @@ final class MonitorTab implements TabPage {
     private View buildStatsCard() {
         int i;
         int size = SlotStore.linkedSlots(this.host, SLOT_COUNT).size();
-        int i2 = 0;
-        int i3 = 1;
         int i4 = 0;
         for (int i5 = 1; i5 <= SLOT_COUNT; i5++) {
             if (SlotStore.hasAccount(this.host, i5)) {
@@ -313,7 +293,6 @@ final class MonitorTab implements TabPage {
         LinearLayout linearLayoutStatRow = statRow();
         linearLayoutStatRow.addView(statBox("Profil", size + " Akun"));
         View viewStatBox = statBox("Login", i4 + "/" + size);
-        int i9 = 8;
         ((LinearLayout.LayoutParams) viewStatBox.getLayoutParams()).leftMargin = dp(8);
         linearLayoutStatRow.addView(viewStatBox);
         linearLayout.addView(linearLayoutStatRow);
@@ -339,7 +318,6 @@ final class MonitorTab implements TabPage {
         for (int i10 : iArrOpensLast7Days) {
             iMax = Math.max(iMax, i10);
         }
-        int i11 = 7;
         String[] strArr = {"Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"};
         Calendar calendar = Calendar.getInstance();
         calendar.add(6, -6);
@@ -348,18 +326,17 @@ final class MonitorTab implements TabPage {
         LinearLayout.LayoutParams layoutParams3 = new LinearLayout.LayoutParams(-1, -2);
         layoutParams3.topMargin = dp(8);
         linearLayout3.setLayoutParams(layoutParams3);
-        int i12 = 0;
-        while (i12 < i11) {
+        for (int i12 = 0; i12 < 7; i12++) {
             LinearLayout linearLayout4 = new LinearLayout(this.host);
-            linearLayout4.setOrientation(i3);
-            linearLayout4.setGravity(i3);
-            linearLayout4.setLayoutParams(new LinearLayout.LayoutParams(i2, -2, 1.0f));
-            int iMax2 = iArrOpensLast7Days[i12] == 0 ? 4 : Math.max(i9, Math.round((iArrOpensLast7Days[i12] * 52.0f) / iMax));
+            linearLayout4.setOrientation(1);
+            linearLayout4.setGravity(1);
+            linearLayout4.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1.0f));
+            int iMax2 = iArrOpensLast7Days[i12] == 0 ? 4 : Math.max(8, Math.round((iArrOpensLast7Days[i12] * 52.0f) / iMax));
             FrameLayout frameLayout = new FrameLayout(this.host);
             frameLayout.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(72)));
             View view = new View(this.host);
             view.setBackgroundColor(this.theme.barTrack);
-            FrameLayout.LayoutParams layoutParams4 = new FrameLayout.LayoutParams(-1, Math.max(i3, dp(i3)));
+            FrameLayout.LayoutParams layoutParams4 = new FrameLayout.LayoutParams(-1, Math.max(1, dp(1)));
             layoutParams4.gravity = 80;
             view.setLayoutParams(layoutParams4);
             frameLayout.addView(view);
@@ -401,11 +378,6 @@ final class MonitorTab implements TabPage {
             linearLayout4.addView(textView5);
             calendar.add(6, 1);
             linearLayout3.addView(linearLayout4);
-            i12++;
-            i3 = 1;
-            i11 = 7;
-            i2 = 0;
-            i9 = 8;
         }
         linearLayout.addView(linearLayout3);
         return linearLayout;
@@ -446,7 +418,6 @@ final class MonitorTab implements TabPage {
     }
 
     private View buildCard(final int i) {
-        Bitmap bitmapDecodeFile;
         String str;
         LinearLayout linearLayout = new LinearLayout(this.host);
         linearLayout.setOrientation(1);
@@ -460,11 +431,7 @@ final class MonitorTab implements TabPage {
         ImageView imageView = new ImageView(this.host);
         imageView.setLayoutParams(new LinearLayout.LayoutParams(iDp, iDp));
         File fileDisplayAvatarFile = SlotStore.displayAvatarFile(this.host, i);
-        if (fileDisplayAvatarFile == null) {
-            bitmapDecodeFile = null;
-        } else {
-            bitmapDecodeFile = BitmapFactory.decodeFile(fileDisplayAvatarFile.getAbsolutePath());
-        }
+        Bitmap bitmapDecodeFile = fileDisplayAvatarFile == null ? null : BitmapFactory.decodeFile(fileDisplayAvatarFile.getAbsolutePath());
         if (bitmapDecodeFile != null) {
             imageView.setImageBitmap(circleBitmap(bitmapDecodeFile, iDp));
         } else {
@@ -586,11 +553,12 @@ final class MonitorTab implements TabPage {
         gradientDrawable2.setColor(this.theme.pillGlassFill);
         gradientDrawable2.setStroke(dp(1), this.theme.pillGlassStroke);
         textView6.setBackground(gradientDrawable2);
-        textView6.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.MonitorTab$$ExternalSyntheticLambda2
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view2) {
-                this.f$0.m70lambda$buildCard$2$idfnatyxmusemultiMonitorTab(i, view2);
-            }
+        textView6.setOnClickListener(view2 -> {
+            Intent intent = new Intent(this.host, ACCOUNTS[i - 1]);
+            intent.putExtra(BaseAccountActivity.EXTRA_PROBE_USAGE, true);
+            intent.addFlags(268435456);
+            this.host.startActivity(intent);
+            NavAnim.push(this.host);
         });
         TextView textView7 = new TextView(this.host);
         textView7.setText(Lang.tr(this.host, "Diagnostik"));
@@ -599,11 +567,11 @@ final class MonitorTab implements TabPage {
         textView7.setTypeface(Typeface.DEFAULT_BOLD);
         textView7.setGravity(16);
         textView7.setPadding(dp(4), dp(7), dp(SLOT_COUNT), dp(7));
-        textView7.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.MonitorTab$$ExternalSyntheticLambda3
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view2) {
-                this.f$0.m71lambda$buildCard$3$idfnatyxmusemultiMonitorTab(i, view2);
-            }
+        textView7.setOnClickListener(view2 -> {
+            Intent intent = new Intent(this.host, DiagnosticsActivity.class);
+            intent.putExtra(DiagnosticsActivity.EXTRA_SLOT, i);
+            this.host.startActivity(intent);
+            NavAnim.push(this.host);
         });
         linearLayout6.addView(textView7);
         View view2 = new View(this.host);
@@ -612,23 +580,6 @@ final class MonitorTab implements TabPage {
         linearLayout6.addView(textView6);
         linearLayout.addView(linearLayout6);
         return linearLayout;
-    }
-
-    /* JADX INFO: renamed from: lambda$buildCard$2$id-fnatyx-musemulti-MonitorTab, reason: not valid java name */
-    /* synthetic */ void m70lambda$buildCard$2$idfnatyxmusemultiMonitorTab(int i, View view) {
-        Intent intent = new Intent(this.host, ACCOUNTS[i - 1]);
-        intent.putExtra(BaseAccountActivity.EXTRA_PROBE_USAGE, true);
-        intent.addFlags(268435456);
-        this.host.startActivity(intent);
-        NavAnim.push(this.host);
-    }
-
-    /* JADX INFO: renamed from: lambda$buildCard$3$id-fnatyx-musemulti-MonitorTab, reason: not valid java name */
-    /* synthetic */ void m71lambda$buildCard$3$idfnatyxmusemultiMonitorTab(int i, View view) {
-        Intent intent = new Intent(this.host, (Class<?>) DiagnosticsActivity.class);
-        intent.putExtra(DiagnosticsActivity.EXTRA_SLOT, i);
-        this.host.startActivity(intent);
-        NavAnim.push(this.host);
     }
 
     private View weeklyBar(String str) {
@@ -647,10 +598,10 @@ final class MonitorTab implements TabPage {
             } else {
                 i = iMax >= 50 ? this.theme.amber : this.theme.accent;
             }
-            View view = new View(this.host) { // from class: id.fnatyx.musemulti.MonitorTab.1
+            View view = new View(this.host) {
                 private final Paint paint = new Paint(1);
 
-                @Override // android.view.View
+                @Override
                 protected void onDraw(Canvas canvas) {
                     float width = getWidth();
                     float height = getHeight();

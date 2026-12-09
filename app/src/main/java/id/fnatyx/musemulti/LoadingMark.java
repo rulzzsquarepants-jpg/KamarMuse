@@ -10,7 +10,6 @@ import android.graphics.RectF;
 import android.view.View;
 import android.view.animation.PathInterpolator;
 
-/* JADX INFO: loaded from: classes.dex */
 final class LoadingMark extends View {
     private static final long TURN_MS = 1050;
     private ValueAnimator animator;
@@ -24,19 +23,19 @@ final class LoadingMark extends View {
         this.oval = new RectF();
     }
 
-    @Override // android.view.View
+    @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         syncAnimator();
     }
 
-    @Override // android.view.View
+    @Override
     protected void onDetachedFromWindow() {
         stopAnimator();
         super.onDetachedFromWindow();
     }
 
-    @Override // android.view.View
+    @Override
     protected void onVisibilityChanged(View view, int i) {
         super.onVisibilityChanged(view, i);
         syncAnimator();
@@ -58,19 +57,11 @@ final class LoadingMark extends View {
         this.animator.setDuration(TURN_MS);
         this.animator.setRepeatCount(-1);
         this.animator.setInterpolator(new PathInterpolator(0.42f, 0.0f, 0.58f, 1.0f));
-        this.animator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() { // from class: id.fnatyx.musemulti.LoadingMark$$ExternalSyntheticLambda0
-            @Override // android.animation.ValueAnimator.AnimatorUpdateListener
-            public final void onAnimationUpdate(ValueAnimator valueAnimator) {
-                this.f$0.m38lambda$startAnimator$0$idfnatyxmusemultiLoadingMark(valueAnimator);
-            }
+        this.animator.addUpdateListener(valueAnimator -> {
+            this.phase = ((Float) valueAnimator.getAnimatedValue()).floatValue();
+            invalidate();
         });
         this.animator.start();
-    }
-
-    /* JADX INFO: renamed from: lambda$startAnimator$0$id-fnatyx-musemulti-LoadingMark, reason: not valid java name */
-    /* synthetic */ void m38lambda$startAnimator$0$idfnatyxmusemultiLoadingMark(ValueAnimator valueAnimator) {
-        this.phase = ((Float) valueAnimator.getAnimatedValue()).floatValue();
-        invalidate();
     }
 
     private void stopAnimator() {
@@ -80,7 +71,7 @@ final class LoadingMark extends View {
         }
     }
 
-    @Override // android.view.View
+    @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         float width = getWidth();

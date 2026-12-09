@@ -20,7 +20,6 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStreamReader;
 
-/* JADX INFO: loaded from: classes.dex */
 public class DiagnosticsActivity extends Activity {
     private static final Class<?>[] ACCOUNTS = {Acc1Activity.class, Acc2Activity.class, Acc3Activity.class, Acc4Activity.class, Acc5Activity.class, Acc6Activity.class, Acc7Activity.class, Acc8Activity.class, Acc9Activity.class, Acc10Activity.class};
     public static final String EXTRA_SLOT = "id.fnatyx.musemulti.DIAG_SLOT";
@@ -32,18 +31,18 @@ public class DiagnosticsActivity extends Activity {
     private int slot;
     private AppTheme theme;
 
-    @Override // android.app.Activity, android.view.ContextThemeWrapper, android.content.ContextWrapper
+    @Override
     protected void attachBaseContext(Context context) {
         super.attachBaseContext(AppTheme.pinnedContext(context));
     }
 
-    @Override // android.app.Activity
+    @Override
     public void finish() {
         super.finish();
         NavAnim.pop(this);
     }
 
-    @Override // android.app.Activity
+    @Override
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
         this.density = getResources().getDisplayMetrics().density;
@@ -74,12 +73,7 @@ public class DiagnosticsActivity extends Activity {
         gradientDrawable.setStroke(dp(1), this.theme.pillGlassStroke);
         textView.setBackground(gradientDrawable);
         textView.setLayoutParams(new LinearLayout.LayoutParams(dp(38), dp(38)));
-        textView.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.DiagnosticsActivity$$ExternalSyntheticLambda0
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view) {
-                this.f$0.m34lambda$onCreate$0$idfnatyxmusemultiDiagnosticsActivity(view);
-            }
-        });
+        textView.setOnClickListener(view -> finish());
         linearLayout2.addView(textView);
         LinearLayout linearLayout3 = new LinearLayout(this);
         linearLayout3.setOrientation(1);
@@ -115,12 +109,7 @@ public class DiagnosticsActivity extends Activity {
         linearLayout.addView(scrollView);
     }
 
-    /* JADX INFO: renamed from: lambda$onCreate$0$id-fnatyx-musemulti-DiagnosticsActivity, reason: not valid java name */
-    /* synthetic */ void m34lambda$onCreate$0$idfnatyxmusemultiDiagnosticsActivity(View view) {
-        finish();
-    }
-
-    @Override // android.app.Activity
+    @Override
     protected void onResume() {
         super.onResume();
         AppTheme appThemeOf = AppTheme.of(this);
@@ -182,11 +171,12 @@ public class DiagnosticsActivity extends Activity {
         view.setLayoutParams(new LinearLayout.LayoutParams(dp(10), -2));
         linearLayout.addView(view);
         TextView textViewPillButton = pillButton(Lang.tr(this, "Salin log"));
-        textViewPillButton.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.DiagnosticsActivity$$ExternalSyntheticLambda2
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view2) {
-                this.f$0.m33lambda$buildContent$1$idfnatyxmusemultiDiagnosticsActivity(textFile, view2);
+        textViewPillButton.setOnClickListener(view2 -> {
+            ClipboardManager clipboardManager = (ClipboardManager) getSystemService("clipboard");
+            if (clipboardManager != null) {
+                clipboardManager.setPrimaryClip(ClipData.newPlainText("probelog", textFile));
             }
+            Toast.makeText(this, Lang.tr(this, "Log disalin"), Toast.LENGTH_SHORT).show();
         });
         linearLayout.addView(textViewPillButton);
         this.content.addView(linearLayout);
@@ -206,15 +196,6 @@ public class DiagnosticsActivity extends Activity {
         textView3.setPadding(dp(12), dp(10), dp(12), dp(10));
         scrollView.addView(textView3);
         this.content.addView(scrollView);
-    }
-
-    /* JADX INFO: renamed from: lambda$buildContent$1$id-fnatyx-musemulti-DiagnosticsActivity, reason: not valid java name */
-    /* synthetic */ void m33lambda$buildContent$1$idfnatyxmusemultiDiagnosticsActivity(String str, View view) {
-        ClipboardManager clipboardManager = (ClipboardManager) getSystemService("clipboard");
-        if (clipboardManager != null) {
-            clipboardManager.setPrimaryClip(ClipData.newPlainText("probelog", str));
-        }
-        Toast.makeText(this, Lang.tr(this, "Log disalin"), 0).show();
     }
 
     private TextView sectionLabel(String str) {
@@ -248,23 +229,15 @@ public class DiagnosticsActivity extends Activity {
 
     private TextView runButton(String str) {
         TextView textViewPillButton = pillButton(str);
-        textViewPillButton.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.DiagnosticsActivity$$ExternalSyntheticLambda1
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view) {
-                this.f$0.m35lambda$runButton$2$idfnatyxmusemultiDiagnosticsActivity(view);
-            }
+        textViewPillButton.setOnClickListener(view -> {
+            Intent intent = new Intent(this, ACCOUNTS[this.slot - 1]);
+            intent.putExtra(BaseAccountActivity.EXTRA_PROBE_USAGE, true);
+            intent.putExtra(BaseAccountActivity.EXTRA_PROBE_RETURN, true);
+            intent.addFlags(268435456);
+            startActivity(intent);
+            NavAnim.push(this);
         });
         return textViewPillButton;
-    }
-
-    /* JADX INFO: renamed from: lambda$runButton$2$id-fnatyx-musemulti-DiagnosticsActivity, reason: not valid java name */
-    /* synthetic */ void m35lambda$runButton$2$idfnatyxmusemultiDiagnosticsActivity(View view) {
-        Intent intent = new Intent(this, ACCOUNTS[this.slot - 1]);
-        intent.putExtra(BaseAccountActivity.EXTRA_PROBE_USAGE, true);
-        intent.putExtra(BaseAccountActivity.EXTRA_PROBE_RETURN, true);
-        intent.addFlags(268435456);
-        startActivity(intent);
-        NavAnim.push(this);
     }
 
     private String slotName(int i) {

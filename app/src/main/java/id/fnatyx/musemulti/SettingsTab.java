@@ -16,7 +16,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.text.TextUtils;
 import android.view.View;
-import android.widget.CompoundButton;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.ImageView;
@@ -29,7 +28,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 
-/* JADX INFO: loaded from: classes.dex */
 final class SettingsTab implements TabPage {
     static final int REQ_KEEP_ALIVE = 43;
     static final int REQ_PICK_WALLPAPER = 42;
@@ -46,8 +44,7 @@ final class SettingsTab implements TabPage {
     private static final String[] THEME_LABELS = {"Terang", "Gelap", "Ikuti sistem"};
     private static final String[] STYLE_LABELS = {"Aurora", "Obsidian Lime"};
 
-    /* JADX INFO: Access modifiers changed from: private */
-    interface SegmentPick {
+    private interface SegmentPick {
         void onPick(int i);
     }
 
@@ -69,17 +66,17 @@ final class SettingsTab implements TabPage {
         buildContent();
     }
 
-    @Override // id.fnatyx.musemulti.TabPage
+    @Override
     public View view() {
         return this.root;
     }
 
-    @Override // id.fnatyx.musemulti.TabPage
+    @Override
     public void onShow() {
         buildContent();
     }
 
-    @Override // id.fnatyx.musemulti.TabPage
+    @Override
     public void onHide() {
     }
 
@@ -178,7 +175,8 @@ final class SettingsTab implements TabPage {
         linearLayout.setOrientation(0);
         linearLayout.setPadding(dp(3), dp(3), dp(3), dp(3));
         linearLayout.setBackground(CardDrawable.glass(this.theme, dp(13), dp(1)));
-        for (final int i2 = 0; i2 < strArr.length; i2++) {
+        for (int i2 = 0; i2 < strArr.length; i2++) {
+            final int idx = i2;
             TextView textView = new TextView(this.host);
             textView.setText(Lang.tr(this.host, strArr[i2]));
             textView.setGravity(17);
@@ -197,12 +195,7 @@ final class SettingsTab implements TabPage {
                 textView.setTextColor(this.theme.textMuted);
             }
             textView.setClickable(true);
-            textView.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.SettingsTab$$ExternalSyntheticLambda6
-                @Override // android.view.View.OnClickListener
-                public final void onClick(View view) {
-                    segmentPick.onPick(i2);
-                }
-            });
+            textView.setOnClickListener(view -> segmentPick.onPick(idx));
             linearLayout.addView(textView);
         }
         return linearLayout;
@@ -213,24 +206,16 @@ final class SettingsTab implements TabPage {
         linearLayout.setOrientation(1);
         linearLayout.addView(sectionLabel("BAHASA", true));
         LinearLayout linearLayoutCard = card();
-        linearLayoutCard.addView(segmented(new String[]{"Bahasa Indonesia", "English"}, Lang.get(this.host), new SegmentPick() { // from class: id.fnatyx.musemulti.SettingsTab$$ExternalSyntheticLambda1
-            @Override // id.fnatyx.musemulti.SettingsTab.SegmentPick
-            public final void onPick(int i) {
-                this.f$0.m85lambda$buildLanguageSection$1$idfnatyxmusemultiSettingsTab(i);
+        linearLayoutCard.addView(segmented(new String[]{"Bahasa Indonesia", "English"}, Lang.get(this.host), i -> {
+            if (i == Lang.get(this.host)) {
+                return;
             }
+            Lang.set(this.host, i);
+            Toast.makeText(this.host, Lang.t(this.host, "Bahasa: Bahasa Indonesia", "Language: English"), Toast.LENGTH_SHORT).show();
+            this.host.onSettingsThemeChanged();
         }));
         linearLayout.addView(linearLayoutCard);
         return linearLayout;
-    }
-
-    /* JADX INFO: renamed from: lambda$buildLanguageSection$1$id-fnatyx-musemulti-SettingsTab, reason: not valid java name */
-    /* synthetic */ void m85lambda$buildLanguageSection$1$idfnatyxmusemultiSettingsTab(int i) {
-        if (i == Lang.get(this.host)) {
-            return;
-        }
-        Lang.set(this.host, i);
-        Toast.makeText(this.host, Lang.t(this.host, "Bahasa: Bahasa Indonesia", "Language: English"), 0).show();
-        this.host.onSettingsThemeChanged();
     }
 
     private View buildLayoutSection() {
@@ -241,11 +226,14 @@ final class SettingsTab implements TabPage {
         layoutParams.topMargin = dp(22);
         linearLayoutCard.setLayoutParams(layoutParams);
         linearLayoutCard.addView(cardTitle(Lang.tr(this.host, "Tampilan Daftar Akun")));
-        View viewSegmented = segmented(new String[]{"Grid", "List"}, LauncherStore.layoutMode(this.host) != 1 ? 0 : 1, new SegmentPick() { // from class: id.fnatyx.musemulti.SettingsTab$$ExternalSyntheticLambda5
-            @Override // id.fnatyx.musemulti.SettingsTab.SegmentPick
-            public final void onPick(int i) {
-                this.f$0.m86lambda$buildLayoutSection$2$idfnatyxmusemultiSettingsTab(i);
+        View viewSegmented = segmented(new String[]{"Grid", "List"}, LauncherStore.layoutMode(this.host) != 1 ? 0 : 1, i -> {
+            int i2 = (i == 1) ? 1 : 0;
+            if (i2 == LauncherStore.layoutMode(this.host)) {
+                return;
             }
+            LauncherStore.setLayoutMode(this.host, i2);
+            Toast.makeText(this.host, Lang.tr(this.host, i2 == 1 ? "Tampilan list" : "Tampilan grid"), Toast.LENGTH_SHORT).show();
+            buildContent();
         });
         LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(-1, -2);
         layoutParams2.topMargin = dp(10);
@@ -253,22 +241,6 @@ final class SettingsTab implements TabPage {
         linearLayoutCard.addView(viewSegmented);
         linearLayout.addView(linearLayoutCard);
         return linearLayout;
-    }
-
-    /* JADX INFO: renamed from: lambda$buildLayoutSection$2$id-fnatyx-musemulti-SettingsTab, reason: not valid java name */
-    /* synthetic */ void m86lambda$buildLayoutSection$2$idfnatyxmusemultiSettingsTab(int i) {
-        int i2;
-        if (i != 1) {
-            i2 = 0;
-        } else {
-            i2 = 1;
-        }
-        if (i2 == LauncherStore.layoutMode(this.host)) {
-            return;
-        }
-        LauncherStore.setLayoutMode(this.host, i2);
-        Toast.makeText(this.host, Lang.tr(this.host, i2 == 1 ? "Tampilan list" : "Tampilan grid"), 0).show();
-        buildContent();
     }
 
     private View buildWallpaperSection() {
@@ -300,12 +272,7 @@ final class SettingsTab implements TabPage {
             layoutParams3.setMargins(dp(3), dp(3), dp(3), dp(3));
             imageView.setLayoutParams(layoutParams3);
             imageView.setClickable(true);
-            imageView.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.SettingsTab$$ExternalSyntheticLambda7
-                @Override // android.view.View.OnClickListener
-                public final void onClick(View view) {
-                    this.f$0.m89lambda$buildWallpaperSection$3$idfnatyxmusemultiSettingsTab(str, view);
-                }
-            });
+            imageView.setOnClickListener(view -> setBuiltinWallpaper(str));
             gridLayout.addView(imageView);
         }
         linearLayoutCard.addView(gridLayout);
@@ -323,43 +290,20 @@ final class SettingsTab implements TabPage {
         layoutParams4.gravity = 1;
         layoutParams4.topMargin = dp(12);
         textView.setLayoutParams(layoutParams4);
-        textView.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.SettingsTab$$ExternalSyntheticLambda8
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view) {
-                this.f$0.m90lambda$buildWallpaperSection$4$idfnatyxmusemultiSettingsTab(view);
-            }
+        textView.setOnClickListener(view -> {
+            Intent intent = new Intent("android.intent.action.OPEN_DOCUMENT");
+            intent.addCategory("android.intent.category.OPENABLE");
+            intent.setType("image/*");
+            this.host.startActivityForResult(intent, REQ_PICK_WALLPAPER);
         });
         linearLayoutCard.addView(textView);
         if (LauncherStore.hasWallpaper(this.host)) {
             TextView textViewMenuRow = menuRow(Lang.tr(this.host, "Hapus wallpaper"), this.theme.red);
-            textViewMenuRow.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.SettingsTab$$ExternalSyntheticLambda9
-                @Override // android.view.View.OnClickListener
-                public final void onClick(View view) {
-                    this.f$0.m91lambda$buildWallpaperSection$5$idfnatyxmusemultiSettingsTab(view);
-                }
-            });
+            textViewMenuRow.setOnClickListener(view -> removeWallpaper());
             linearLayoutCard.addView(textViewMenuRow);
         }
         linearLayout.addView(linearLayoutCard);
         return linearLayout;
-    }
-
-    /* JADX INFO: renamed from: lambda$buildWallpaperSection$3$id-fnatyx-musemulti-SettingsTab, reason: not valid java name */
-    /* synthetic */ void m89lambda$buildWallpaperSection$3$idfnatyxmusemultiSettingsTab(String str, View view) {
-        setBuiltinWallpaper(str);
-    }
-
-    /* JADX INFO: renamed from: lambda$buildWallpaperSection$4$id-fnatyx-musemulti-SettingsTab, reason: not valid java name */
-    /* synthetic */ void m90lambda$buildWallpaperSection$4$idfnatyxmusemultiSettingsTab(View view) {
-        Intent intent = new Intent("android.intent.action.OPEN_DOCUMENT");
-        intent.addCategory("android.intent.category.OPENABLE");
-        intent.setType("image/*");
-        this.host.startActivityForResult(intent, REQ_PICK_WALLPAPER);
-    }
-
-    /* JADX INFO: renamed from: lambda$buildWallpaperSection$5$id-fnatyx-musemulti-SettingsTab, reason: not valid java name */
-    /* synthetic */ void m91lambda$buildWallpaperSection$5$idfnatyxmusemultiSettingsTab(View view) {
-        removeWallpaper();
     }
 
     private TextView menuRow(String str, int i) {
@@ -376,7 +320,7 @@ final class SettingsTab implements TabPage {
         if (themeToast != null) {
             themeToast.cancel();
         }
-        themeToast = Toast.makeText(this.host, Lang.tr(this.host, "Tema: " + str), 0);
+        themeToast = Toast.makeText(this.host, Lang.tr(this.host, "Tema: " + str), Toast.LENGTH_SHORT);
         themeToast.show();
     }
 
@@ -385,18 +329,22 @@ final class SettingsTab implements TabPage {
         linearLayout.setOrientation(1);
         linearLayout.addView(sectionLabel(Lang.tr(this.host, "TEMA"), false));
         LinearLayout linearLayoutCard = card();
-        linearLayoutCard.addView(segmented(STYLE_LABELS, AppTheme.getStyle(this.host), new SegmentPick() { // from class: id.fnatyx.musemulti.SettingsTab$$ExternalSyntheticLambda3
-            @Override // id.fnatyx.musemulti.SettingsTab.SegmentPick
-            public final void onPick(int i) {
-                this.f$0.m87lambda$buildThemeSection$6$idfnatyxmusemultiSettingsTab(i);
+        linearLayoutCard.addView(segmented(STYLE_LABELS, AppTheme.getStyle(this.host), i -> {
+            if (i == AppTheme.getStyle(this.host)) {
+                return;
             }
+            AppTheme.setStyle(this.host, i);
+            showThemeToast(AppTheme.styleLabel(AppTheme.getStyle(this.host)));
+            this.host.onSettingsThemeChanged();
         }));
         if (AppTheme.getStyle(this.host) == 0) {
-            View viewSegmented = segmented(THEME_LABELS, AppTheme.getMode(this.host), new SegmentPick() { // from class: id.fnatyx.musemulti.SettingsTab$$ExternalSyntheticLambda4
-                @Override // id.fnatyx.musemulti.SettingsTab.SegmentPick
-                public final void onPick(int i) {
-                    this.f$0.m88lambda$buildThemeSection$7$idfnatyxmusemultiSettingsTab(i);
+            View viewSegmented = segmented(THEME_LABELS, AppTheme.getMode(this.host), i -> {
+                if (i == AppTheme.getMode(this.host)) {
+                    return;
                 }
+                AppTheme.setMode(this.host, i);
+                showThemeToast(AppTheme.modeLabel(AppTheme.getMode(this.host)));
+                this.host.onSettingsThemeChanged();
             });
             LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
             layoutParams.topMargin = dp(10);
@@ -405,26 +353,6 @@ final class SettingsTab implements TabPage {
         }
         linearLayout.addView(linearLayoutCard);
         return linearLayout;
-    }
-
-    /* JADX INFO: renamed from: lambda$buildThemeSection$6$id-fnatyx-musemulti-SettingsTab, reason: not valid java name */
-    /* synthetic */ void m87lambda$buildThemeSection$6$idfnatyxmusemultiSettingsTab(int i) {
-        if (i == AppTheme.getStyle(this.host)) {
-            return;
-        }
-        AppTheme.setStyle(this.host, i);
-        showThemeToast(AppTheme.styleLabel(AppTheme.getStyle(this.host)));
-        this.host.onSettingsThemeChanged();
-    }
-
-    /* JADX INFO: renamed from: lambda$buildThemeSection$7$id-fnatyx-musemulti-SettingsTab, reason: not valid java name */
-    /* synthetic */ void m88lambda$buildThemeSection$7$idfnatyxmusemultiSettingsTab(int i) {
-        if (i == AppTheme.getMode(this.host)) {
-            return;
-        }
-        AppTheme.setMode(this.host, i);
-        showThemeToast(AppTheme.modeLabel(AppTheme.getMode(this.host)));
-        this.host.onSettingsThemeChanged();
     }
 
     private View buildKeepAliveSection() {
@@ -457,25 +385,17 @@ final class SettingsTab implements TabPage {
         this.theme.styleNotificationSwitch(r1);
         r1.setChecked(KeepAliveService.isEnabled(this.host));
         r1.setLayoutParams(new LinearLayout.LayoutParams(-2, -2));
-        r1.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: id.fnatyx.musemulti.SettingsTab$$ExternalSyntheticLambda2
-            @Override // android.widget.CompoundButton.OnCheckedChangeListener
-            public final void onCheckedChanged(CompoundButton compoundButton, boolean z) {
-                this.f$0.m84lambda$buildKeepAliveSection$8$idfnatyxmusemultiSettingsTab(compoundButton, z);
+        r1.setOnCheckedChangeListener((compoundButton, z) -> {
+            if (z) {
+                enableKeepAlive();
+            } else {
+                KeepAliveService.setEnabled(this.host, false);
+                Toast.makeText(this.host, Lang.tr(this.host, "Mode jaga slot tetap hidup mati"), Toast.LENGTH_SHORT).show();
             }
         });
         linearLayoutCard.addView(r1);
         linearLayout.addView(linearLayoutCard);
         return linearLayout;
-    }
-
-    /* JADX INFO: renamed from: lambda$buildKeepAliveSection$8$id-fnatyx-musemulti-SettingsTab, reason: not valid java name */
-    /* synthetic */ void m84lambda$buildKeepAliveSection$8$idfnatyxmusemultiSettingsTab(CompoundButton compoundButton, boolean z) {
-        if (z) {
-            enableKeepAlive();
-        } else {
-            KeepAliveService.setEnabled(this.host, false);
-            Toast.makeText(this.host, Lang.tr(this.host, "Mode jaga slot tetap hidup mati"), 0).show();
-        }
     }
 
     private void enableKeepAlive() {
@@ -484,7 +404,7 @@ final class SettingsTab implements TabPage {
             this.host.requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_KEEP_ALIVE);
         } else {
             KeepAliveService.setEnabled(this.host, true);
-            Toast.makeText(this.host, Lang.tr(this.host, "Mode jaga slot tetap hidup menyala"), 0).show();
+            Toast.makeText(this.host, Lang.tr(this.host, "Mode jaga slot tetap hidup menyala"), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -495,9 +415,9 @@ final class SettingsTab implements TabPage {
         this.pendingKeepAlive = false;
         if (iArr.length > 0 && iArr[0] == 0) {
             KeepAliveService.setEnabled(this.host, true);
-            Toast.makeText(this.host, Lang.tr(this.host, "Mode jaga slot tetap hidup menyala"), 0).show();
+            Toast.makeText(this.host, Lang.tr(this.host, "Mode jaga slot tetap hidup menyala"), Toast.LENGTH_SHORT).show();
         } else {
-            Toast.makeText(this.host, Lang.tr(this.host, "Izin notifikasi ditolak, mode tetap mati"), 0).show();
+            Toast.makeText(this.host, Lang.tr(this.host, "Izin notifikasi ditolak, mode tetap mati"), Toast.LENGTH_SHORT).show();
         }
         buildContent();
     }
@@ -534,8 +454,8 @@ final class SettingsTab implements TabPage {
     }
 
     private View lockedNetworkIcon() {
-        View view = new View(this.host) { // from class: id.fnatyx.musemulti.SettingsTab.1
-            @Override // android.view.View
+        View view = new View(this.host) {
+            @Override
             protected void onDraw(Canvas canvas) {
                 super.onDraw(canvas);
                 float width = getWidth();
@@ -575,12 +495,7 @@ final class SettingsTab implements TabPage {
         linearLayoutCard.setOrientation(0);
         linearLayoutCard.setGravity(16);
         linearLayoutCard.setClickable(true);
-        linearLayoutCard.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.SettingsTab$$ExternalSyntheticLambda0
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view) {
-                this.f$0.m83lambda$buildAboutSection$9$idfnatyxmusemultiSettingsTab(view);
-            }
-        });
+        linearLayoutCard.setOnClickListener(view -> Brand.showAbout(this.host));
         TextView textView = new TextView(this.host);
         textView.setText(Lang.tr(this.host, "Tentang Musenatix Free"));
         textView.setTextColor(this.theme.textPrimary);
@@ -605,11 +520,6 @@ final class SettingsTab implements TabPage {
         return linearLayout;
     }
 
-    /* JADX INFO: renamed from: lambda$buildAboutSection$9$id-fnatyx-musemulti-SettingsTab, reason: not valid java name */
-    /* synthetic */ void m83lambda$buildAboutSection$9$idfnatyxmusemultiSettingsTab(View view) {
-        Brand.showAbout(this.host);
-    }
-
     private String versionName() {
         try {
             PackageInfo packageInfo = this.host.getPackageManager().getPackageInfo(this.host.getPackageName(), 0);
@@ -624,7 +534,7 @@ final class SettingsTab implements TabPage {
 
     private void removeWallpaper() {
         LauncherStore.wallpaperFile(this.host).delete();
-        Toast.makeText(this.host, Lang.tr(this.host, "Wallpaper dihapus"), 0).show();
+        Toast.makeText(this.host, Lang.tr(this.host, "Wallpaper dihapus"), Toast.LENGTH_SHORT).show();
         this.host.refreshHostBackground();
         buildContent();
     }
@@ -676,12 +586,12 @@ final class SettingsTab implements TabPage {
             zSaveWallpaperBitmap = false;
         }
         if (zSaveWallpaperBitmap) {
-            Toast.makeText(this.host, Lang.tr(this.host, "Wallpaper diganti"), 0).show();
+            Toast.makeText(this.host, Lang.tr(this.host, "Wallpaper diganti"), Toast.LENGTH_SHORT).show();
             this.host.refreshHostBackground();
             buildContent();
             return;
         }
-        Toast.makeText(this.host, Lang.tr(this.host, "Gagal memasang wallpaper itu"), 0).show();
+        Toast.makeText(this.host, Lang.tr(this.host, "Gagal memasang wallpaper itu"), Toast.LENGTH_SHORT).show();
     }
 
     void onActivityResult(int i, int i2, Intent intent) {
@@ -693,12 +603,12 @@ final class SettingsTab implements TabPage {
             return;
         }
         if (saveWallpaperFromUri(data)) {
-            Toast.makeText(this.host, Lang.tr(this.host, "Wallpaper diganti"), 0).show();
+            Toast.makeText(this.host, Lang.tr(this.host, "Wallpaper diganti"), Toast.LENGTH_SHORT).show();
             this.host.refreshHostBackground();
             buildContent();
             return;
         }
-        Toast.makeText(this.host, Lang.tr(this.host, "Gagal memasang wallpaper itu"), 0).show();
+        Toast.makeText(this.host, Lang.tr(this.host, "Gagal memasang wallpaper itu"), Toast.LENGTH_SHORT).show();
     }
 
     private boolean saveWallpaperFromUri(Uri uri) {

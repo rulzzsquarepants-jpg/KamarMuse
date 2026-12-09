@@ -38,7 +38,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-/* JADX INFO: loaded from: classes.dex */
 public class BroadcastActivity extends Activity {
     private static final Class<?>[] ACCOUNTS = {Acc1Activity.class, Acc2Activity.class, Acc3Activity.class, Acc4Activity.class, Acc5Activity.class, Acc6Activity.class, Acc7Activity.class, Acc8Activity.class, Acc9Activity.class, Acc10Activity.class};
     private static final int FIELD_MAX_DP = 140;
@@ -69,18 +68,13 @@ public class BroadcastActivity extends Activity {
     private AppTheme theme;
     private int totalSelected;
     private TextView wakeButton;
-    private final List<TextView> templateChips = new ArrayList();
-    private final Runnable dismissResult = new Runnable() { // from class: id.fnatyx.musemulti.BroadcastActivity$$ExternalSyntheticLambda10
-        @Override // java.lang.Runnable
-        public final void run() {
-            this.f$0.hideResultOverlay();
-        }
-    };
-    private final Map<Integer, CheckView> slotChecks = new HashMap();
-    private final Map<Integer, TextView> rowStatus = new HashMap();
+    private final List<TextView> templateChips = new ArrayList<>();
+    private final Runnable dismissResult = this::hideResultOverlay;
+    private final Map<Integer, CheckView> slotChecks = new HashMap<>();
+    private final Map<Integer, TextView> rowStatus = new HashMap<>();
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable stateTick = new Runnable() { // from class: id.fnatyx.musemulti.BroadcastActivity.1
-        @Override // java.lang.Runnable
+    private final Runnable stateTick = new Runnable() {
+        @Override
         public void run() {
             BroadcastActivity.this.syncFromService();
             BroadcastActivity.this.handler.postDelayed(this, 500L);
@@ -92,21 +86,25 @@ public class BroadcastActivity extends Activity {
     }
 
     private String[][] templates() {
-        return new String[][]{new String[]{Lang.t(this, "Cek Muse Talk", "Check Muse Talk"), Lang.t(this, "Cek Muse Talk ya, ada pesan baru di sana.", "Please check Muse Talk, there is a new message there.")}, new String[]{Lang.t(this, "Lapor Progres", "Report Progress"), Lang.t(this, "Lapor progres terakhir kamu di Muse Talk ya.", "Please report your latest progress in Muse Talk.")}, new String[]{Lang.t(this, "Cek Stok", "Check Stock"), Lang.t(this, "Cek Stok Konten ya, ada yang nunggu ACC owner.", "Please check Content Stock, something is awaiting owner ACC.")}};
+        return new String[][]{
+                {Lang.t(this, "Cek Muse Talk", "Check Muse Talk"), Lang.t(this, "Cek Muse Talk ya, ada pesan baru di sana.", "Please check Muse Talk, there is a new message there.")},
+                {Lang.t(this, "Lapor Progres", "Report Progress"), Lang.t(this, "Lapor progres terakhir kamu di Muse Talk ya.", "Please report your latest progress in Muse Talk.")},
+                {Lang.t(this, "Cek Stok", "Check Stock"), Lang.t(this, "Cek Stok Konten ya, ada yang nunggu ACC owner.", "Please check Content Stock, something is awaiting owner ACC.")}
+        };
     }
 
-    @Override // android.app.Activity, android.view.ContextThemeWrapper, android.content.ContextWrapper
+    @Override
     protected void attachBaseContext(Context context) {
         super.attachBaseContext(AppTheme.pinnedContext(context));
     }
 
-    @Override // android.app.Activity
+    @Override
     public void finish() {
         super.finish();
         NavAnim.pop(this);
     }
 
-    @Override // android.app.Activity
+    @Override
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
         this.prefs = getSharedPreferences("slot_names", 0);
@@ -132,7 +130,6 @@ public class BroadcastActivity extends Activity {
         textView.setText("‹");
         textView.setTextColor(this.theme.textPrimary);
         textView.setTextSize(22.0f);
-        int i = 17;
         textView.setGravity(17);
         textView.setPadding(0, 0, 0, dp(3));
         GradientDrawable gradientDrawable = new GradientDrawable();
@@ -141,12 +138,7 @@ public class BroadcastActivity extends Activity {
         gradientDrawable.setStroke(dp(1), this.theme.pillGlassStroke);
         textView.setBackground(gradientDrawable);
         textView.setLayoutParams(new LinearLayout.LayoutParams(dp(38), dp(38)));
-        textView.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.BroadcastActivity$$ExternalSyntheticLambda1
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view) {
-                this.f$0.m25lambda$onCreate$0$idfnatyxmusemultiBroadcastActivity(view);
-            }
-        });
+        textView.setOnClickListener(view -> finish());
         linearLayout2.addView(textView);
         LinearLayout linearLayout3 = new LinearLayout(this);
         linearLayout3.setOrientation(1);
@@ -180,15 +172,14 @@ public class BroadcastActivity extends Activity {
         layoutParams3.topMargin = dp(10);
         linearLayout4.setLayoutParams(layoutParams3);
         String[][] strArrTemplates = templates();
-        int i2 = 0;
-        while (i2 < strArrTemplates.length) {
+        for (int i2 = 0; i2 < strArrTemplates.length; i2++) {
             final String str = strArrTemplates[i2][1];
             TextView textView4 = new TextView(this);
             textView4.setText(strArrTemplates[i2][0]);
             textView4.setTextColor(this.theme.textPrimary);
             textView4.setTextSize(12.5f);
             textView4.setTypeface(Typeface.DEFAULT_BOLD);
-            textView4.setGravity(i);
+            textView4.setGravity(17);
             textView4.setSingleLine(true);
             textView4.setEllipsize(TextUtils.TruncateAt.END);
             textView4.setPadding(dp(8), 0, dp(8), 0);
@@ -202,16 +193,15 @@ public class BroadcastActivity extends Activity {
                 layoutParams4.leftMargin = dp(8);
             }
             textView4.setLayoutParams(layoutParams4);
-            textView4.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.BroadcastActivity$$ExternalSyntheticLambda2
-                @Override // android.view.View.OnClickListener
-                public final void onClick(View view) {
-                    this.f$0.m26lambda$onCreate$1$idfnatyxmusemultiBroadcastActivity(str, view);
+            textView4.setOnClickListener(view -> {
+                if (this.sending) {
+                    return;
                 }
+                this.messageInput.setText(str);
+                this.messageInput.setSelection(str.length());
             });
             this.templateChips.add(textView4);
             linearLayout4.addView(textView4);
-            i2++;
-            i = 17;
         }
         this.messageInput = new EditText(this);
         this.messageInput.setHint(Lang.tr(this, "Tulis pesan broadcast…"));
@@ -227,27 +217,22 @@ public class BroadcastActivity extends Activity {
         LinearLayout.LayoutParams layoutParams5 = new LinearLayout.LayoutParams(-1, dp(FIELD_MIN_DP));
         layoutParams5.topMargin = dp(16);
         this.messageInput.setLayoutParams(layoutParams5);
-        this.messageInput.addTextChangedListener(new TextWatcher() { // from class: id.fnatyx.musemulti.BroadcastActivity.2
-            @Override // android.text.TextWatcher
+        this.messageInput.addTextChangedListener(new TextWatcher() {
+            @Override
             public void beforeTextChanged(CharSequence charSequence, int i3, int i4, int i5) {
             }
 
-            @Override // android.text.TextWatcher
+            @Override
             public void onTextChanged(CharSequence charSequence, int i3, int i4, int i5) {
             }
 
-            @Override // android.text.TextWatcher
+            @Override
             public void afterTextChanged(Editable editable) {
                 BroadcastActivity.this.adjustFieldHeight();
                 BroadcastActivity.this.updateSummary();
             }
         });
-        this.messageInput.post(new Runnable() { // from class: id.fnatyx.musemulti.BroadcastActivity$$ExternalSyntheticLambda3
-            @Override // java.lang.Runnable
-            public final void run() {
-                this.f$0.adjustFieldHeight();
-            }
-        });
+        this.messageInput.post(this::adjustFieldHeight);
         linearLayout.addView(this.messageInput);
         linearLayout.addView(linearLayout4);
         LinearLayout linearLayout5 = new LinearLayout(this);
@@ -272,11 +257,15 @@ public class BroadcastActivity extends Activity {
         linearLayout5.addView(this.counterText);
         this.selectAllSwitch = new SwitchView(this);
         this.selectAllSwitch.setLayoutParams(new LinearLayout.LayoutParams(dp(44), dp(26)));
-        this.selectAllSwitch.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.BroadcastActivity$$ExternalSyntheticLambda4
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view) {
-                this.f$0.m27lambda$onCreate$2$idfnatyxmusemultiBroadcastActivity(view);
+        this.selectAllSwitch.setOnClickListener(view -> {
+            if (this.sending || this.listedCount == 0) {
+                return;
             }
+            boolean z = !allSelected();
+            for (CheckView checkView : this.slotChecks.values()) {
+                checkView.setChecked(z);
+            }
+            updateSummary();
         });
         linearLayout5.addView(this.selectAllSwitch);
         linearLayout.addView(linearLayout5);
@@ -307,12 +296,7 @@ public class BroadcastActivity extends Activity {
         LinearLayout.LayoutParams layoutParams9 = new LinearLayout.LayoutParams(-1, dp(48));
         layoutParams9.topMargin = dp(12);
         this.sendButton.setLayoutParams(layoutParams9);
-        this.sendButton.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.BroadcastActivity$$ExternalSyntheticLambda5
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view) {
-                this.f$0.m28lambda$onCreate$3$idfnatyxmusemultiBroadcastActivity(view);
-            }
-        });
+        this.sendButton.setOnClickListener(view -> startSend());
         linearLayout.addView(this.sendButton);
         this.wakeButton = new TextView(this);
         this.wakeButton.setText(Lang.tr(this, "Bangunkan Semua"));
@@ -329,12 +313,7 @@ public class BroadcastActivity extends Activity {
         LinearLayout.LayoutParams layoutParams10 = new LinearLayout.LayoutParams(-1, dp(FIELD_MIN_DP));
         layoutParams10.topMargin = dp(10);
         this.wakeButton.setLayoutParams(layoutParams10);
-        this.wakeButton.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.BroadcastActivity$$ExternalSyntheticLambda6
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view) {
-                this.f$0.m29lambda$onCreate$4$idfnatyxmusemultiBroadcastActivity(view);
-            }
-        });
+        this.wakeButton.setOnClickListener(view -> startWake());
         linearLayout.addView(this.wakeButton);
         this.noteText = new TextView(this);
         this.noteText.setText(Lang.tr(this, "Pesan dikirim sebagai chat baru di tiap akun, satu per satu"));
@@ -387,12 +366,7 @@ public class BroadcastActivity extends Activity {
         this.resultOverlay.setClickable(true);
         this.resultOverlay.setFocusable(true);
         this.resultOverlay.setVisibility(8);
-        this.resultOverlay.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.BroadcastActivity$$ExternalSyntheticLambda7
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view) {
-                this.f$0.m30lambda$onCreate$5$idfnatyxmusemultiBroadcastActivity(view);
-            }
-        });
+        this.resultOverlay.setOnClickListener(view -> hideResultOverlay());
         this.resultMark = new ResultMark(this);
         LinearLayout.LayoutParams layoutParams15 = new LinearLayout.LayoutParams(dp(96), dp(96));
         layoutParams15.gravity = 1;
@@ -433,60 +407,16 @@ public class BroadcastActivity extends Activity {
         updateSummary();
     }
 
-    /* JADX INFO: renamed from: lambda$onCreate$0$id-fnatyx-musemulti-BroadcastActivity, reason: not valid java name */
-    /* synthetic */ void m25lambda$onCreate$0$idfnatyxmusemultiBroadcastActivity(View view) {
-        finish();
-    }
-
-    /* JADX INFO: renamed from: lambda$onCreate$1$id-fnatyx-musemulti-BroadcastActivity, reason: not valid java name */
-    /* synthetic */ void m26lambda$onCreate$1$idfnatyxmusemultiBroadcastActivity(String str, View view) {
-        if (this.sending) {
-            return;
-        }
-        this.messageInput.setText(str);
-        this.messageInput.setSelection(str.length());
-    }
-
-    /* JADX INFO: renamed from: lambda$onCreate$2$id-fnatyx-musemulti-BroadcastActivity, reason: not valid java name */
-    /* synthetic */ void m27lambda$onCreate$2$idfnatyxmusemultiBroadcastActivity(View view) {
-        if (this.sending || this.listedCount == 0) {
-            return;
-        }
-        boolean z = !allSelected();
-        Iterator<CheckView> it = this.slotChecks.values().iterator();
-        while (it.hasNext()) {
-            it.next().setChecked(z);
-        }
-        updateSummary();
-    }
-
-    /* JADX INFO: renamed from: lambda$onCreate$3$id-fnatyx-musemulti-BroadcastActivity, reason: not valid java name */
-    /* synthetic */ void m28lambda$onCreate$3$idfnatyxmusemultiBroadcastActivity(View view) {
-        startSend();
-    }
-
-    /* JADX INFO: renamed from: lambda$onCreate$4$id-fnatyx-musemulti-BroadcastActivity, reason: not valid java name */
-    /* synthetic */ void m29lambda$onCreate$4$idfnatyxmusemultiBroadcastActivity(View view) {
-        startWake();
-    }
-
-    /* JADX INFO: renamed from: lambda$onCreate$5$id-fnatyx-musemulti-BroadcastActivity, reason: not valid java name */
-    /* synthetic */ void m30lambda$onCreate$5$idfnatyxmusemultiBroadcastActivity(View view) {
-        hideResultOverlay();
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public void adjustFieldHeight() {
+    private void adjustFieldHeight() {
         if (this.messageInput == null) {
             return;
         }
         Layout layout = this.messageInput.getLayout();
-        int i = 1;
         int lineCount = layout != null ? layout.getLineCount() : 1;
-        if (lineCount >= 1) {
-            i = lineCount;
+        if (lineCount < 1) {
+            lineCount = 1;
         }
-        int iMax = Math.max(dp(FIELD_MIN_DP), Math.min(dp(FIELD_MAX_DP), this.messageInput.getPaddingTop() + this.messageInput.getPaddingBottom() + (i * this.messageInput.getLineHeight())));
+        int iMax = Math.max(dp(FIELD_MIN_DP), Math.min(dp(FIELD_MAX_DP), this.messageInput.getPaddingTop() + this.messageInput.getPaddingBottom() + (lineCount * this.messageInput.getLineHeight())));
         ViewGroup.LayoutParams layoutParams = this.messageInput.getLayoutParams();
         if (layoutParams != null && layoutParams.height != iMax) {
             layoutParams.height = iMax;
@@ -494,7 +424,7 @@ public class BroadcastActivity extends Activity {
         }
     }
 
-    @Override // android.app.Activity
+    @Override
     protected void onResume() {
         super.onResume();
         AppTheme appThemeOf = AppTheme.of(this);
@@ -511,20 +441,20 @@ public class BroadcastActivity extends Activity {
         this.handler.post(this.stateTick);
     }
 
-    @Override // android.app.Activity
+    @Override
     protected void onPause() {
         this.handler.removeCallbacks(this.stateTick);
         super.onPause();
     }
 
-    @Override // android.app.Activity
+    @Override
     protected void onDestroy() {
         this.handler.removeCallbacks(this.stateTick);
         this.handler.removeCallbacks(this.dismissResult);
         super.onDestroy();
     }
 
-    @Override // android.app.Activity
+    @Override
     public void onBackPressed() {
         if (this.resultOverlay != null && this.resultOverlay.getVisibility() == 0) {
             hideResultOverlay();
@@ -533,8 +463,7 @@ public class BroadcastActivity extends Activity {
         }
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void syncFromService() {
+    private void syncFromService() {
         BroadcastService.Snapshot snapshot = BroadcastService.snapshot(this);
         boolean z = false;
         if (snapshot.running) {
@@ -597,7 +526,8 @@ public class BroadcastActivity extends Activity {
             this.resultDetail.setText(Lang.tr(this, snapshot.total + " dari " + snapshot.total + " akun menerima pesan."));
         } else if (z2) {
             this.resultTitle.setText(Lang.tr(this, "Sebagian terkirim"));
-            this.resultDetail.setText(Lang.tr(this, snapshot.ok + " terkirim, " + snapshot.fail + " gagal dari " + snapshot.total + " akun." + (strTrim.isEmpty() ? "" : "\n" + strTrim)));
+            this.resultDetail.setText(Lang.tr(this, snapshot.ok + " terkirim, " + snapshot.fail + " gagal dari " + snapshot.total + " akun." + (strTrim.isEmpty() ? "" : "
+" + strTrim)));
         } else {
             TextView textView2 = this.resultTitle;
             if (snapshot.wake) {
@@ -606,7 +536,8 @@ public class BroadcastActivity extends Activity {
                 str = "Pesan gagal terkirim";
             }
             textView2.setText(Lang.tr(this, str));
-            this.resultDetail.setText(Lang.tr(this, "0 terkirim, " + snapshot.fail + " gagal dari " + snapshot.total + " akun." + (strTrim.isEmpty() ? "" : "\n" + strTrim)));
+            this.resultDetail.setText(Lang.tr(this, "0 terkirim, " + snapshot.fail + " gagal dari " + snapshot.total + " akun." + (strTrim.isEmpty() ? "" : "
+" + strTrim)));
         }
         this.resultOverlay.setAlpha(0.0f);
         this.resultOverlay.setVisibility(0);
@@ -616,29 +547,19 @@ public class BroadcastActivity extends Activity {
         this.handler.postDelayed(this.dismissResult, z ? 2800L : 5000L);
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void hideResultOverlay() {
+    private void hideResultOverlay() {
         this.handler.removeCallbacks(this.dismissResult);
         if (this.resultOverlay == null || this.resultOverlay.getVisibility() != 0) {
             return;
         }
         this.resultShowingJob = 0L;
-        this.resultOverlay.animate().alpha(0.0f).setDuration(200L).withEndAction(new Runnable() { // from class: id.fnatyx.musemulti.BroadcastActivity$$ExternalSyntheticLambda0
-            @Override // java.lang.Runnable
-            public final void run() {
-                this.f$0.m24lambda$hideResultOverlay$6$idfnatyxmusemultiBroadcastActivity();
-            }
+        this.resultOverlay.animate().alpha(0.0f).setDuration(200L).withEndAction(() -> {
+            this.resultOverlay.setVisibility(8);
+            this.resultOverlay.setAlpha(1.0f);
         }).start();
     }
 
-    /* JADX INFO: renamed from: lambda$hideResultOverlay$6$id-fnatyx-musemulti-BroadcastActivity, reason: not valid java name */
-    /* synthetic */ void m24lambda$hideResultOverlay$6$idfnatyxmusemultiBroadcastActivity() {
-        this.resultOverlay.setVisibility(8);
-        this.resultOverlay.setAlpha(1.0f);
-    }
-
     private void buildSlotRows() {
-        Bitmap bitmapDecodeFile;
         this.slotList.removeAllViews();
         this.slotChecks.clear();
         this.rowStatus.clear();
@@ -663,11 +584,7 @@ public class BroadcastActivity extends Activity {
                 int iDp = dp(36);
                 imageView.setLayoutParams(new LinearLayout.LayoutParams(iDp, iDp));
                 File fileDisplayAvatarFile = SlotStore.displayAvatarFile(this, i);
-                if (fileDisplayAvatarFile == null) {
-                    bitmapDecodeFile = null;
-                } else {
-                    bitmapDecodeFile = BitmapFactory.decodeFile(fileDisplayAvatarFile.getAbsolutePath());
-                }
+                Bitmap bitmapDecodeFile = fileDisplayAvatarFile == null ? null : BitmapFactory.decodeFile(fileDisplayAvatarFile.getAbsolutePath());
                 if (bitmapDecodeFile != null) {
                     imageView.setImageBitmap(circleBitmap(bitmapDecodeFile, iDp));
                 } else {
@@ -697,24 +614,20 @@ public class BroadcastActivity extends Activity {
                 layoutParams3.topMargin = dp(1);
                 textView2.setLayoutParams(layoutParams3);
                 linearLayout2.addView(textView2);
-                this.rowStatus.put(Integer.valueOf(i), textView2);
+                this.rowStatus.put(i, textView2);
                 linearLayout.addView(linearLayout2);
                 final CheckView checkView = new CheckView(this);
                 checkView.setLayoutParams(new LinearLayout.LayoutParams(dp(22), dp(22)));
-                checkView.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.BroadcastActivity$$ExternalSyntheticLambda8
-                    @Override // android.view.View.OnClickListener
-                    public final void onClick(View view) {
-                        this.f$0.m22lambda$buildSlotRows$7$idfnatyxmusemultiBroadcastActivity(checkView, view);
+                View.OnClickListener toggle = view -> {
+                    if (!this.sending) {
+                        checkView.setChecked(!checkView.isChecked());
+                        updateSummary();
                     }
-                });
-                this.slotChecks.put(Integer.valueOf(i), checkView);
+                };
+                checkView.setOnClickListener(toggle);
+                this.slotChecks.put(i, checkView);
                 linearLayout.addView(checkView);
-                linearLayout.setOnClickListener(new View.OnClickListener() { // from class: id.fnatyx.musemulti.BroadcastActivity$$ExternalSyntheticLambda9
-                    @Override // android.view.View.OnClickListener
-                    public final void onClick(View view) {
-                        this.f$0.m23lambda$buildSlotRows$8$idfnatyxmusemultiBroadcastActivity(checkView, view);
-                    }
-                });
+                linearLayout.setOnClickListener(toggle);
                 this.slotList.addView(linearLayout);
                 z = false;
             }
@@ -730,22 +643,6 @@ public class BroadcastActivity extends Activity {
         }
     }
 
-    /* JADX INFO: renamed from: lambda$buildSlotRows$7$id-fnatyx-musemulti-BroadcastActivity, reason: not valid java name */
-    /* synthetic */ void m22lambda$buildSlotRows$7$idfnatyxmusemultiBroadcastActivity(CheckView checkView, View view) {
-        if (!this.sending) {
-            checkView.setChecked(!checkView.isChecked());
-            updateSummary();
-        }
-    }
-
-    /* JADX INFO: renamed from: lambda$buildSlotRows$8$id-fnatyx-musemulti-BroadcastActivity, reason: not valid java name */
-    /* synthetic */ void m23lambda$buildSlotRows$8$idfnatyxmusemultiBroadcastActivity(CheckView checkView, View view) {
-        if (!this.sending) {
-            checkView.setChecked(!checkView.isChecked());
-            updateSummary();
-        }
-    }
-
     private String slotName(int i) {
         return Lang.slotDisplay(this, this.prefs.getString("name_" + i, null), i);
     }
@@ -754,9 +651,8 @@ public class BroadcastActivity extends Activity {
         if (this.slotChecks.isEmpty()) {
             return false;
         }
-        Iterator<CheckView> it = this.slotChecks.values().iterator();
-        while (it.hasNext()) {
-            if (!it.next().isChecked()) {
+        for (CheckView checkView : this.slotChecks.values()) {
+            if (!checkView.isChecked()) {
                 return false;
             }
         }
@@ -764,28 +660,27 @@ public class BroadcastActivity extends Activity {
     }
 
     private List<Integer> selectedSlots() {
-        ArrayList arrayList = new ArrayList();
+        ArrayList<Integer> arrayList = new ArrayList<>();
         for (int i = 1; i <= ACCOUNTS.length; i++) {
-            CheckView checkView = this.slotChecks.get(Integer.valueOf(i));
+            CheckView checkView = this.slotChecks.get(i);
             if (checkView != null && checkView.isChecked()) {
-                arrayList.add(Integer.valueOf(i));
+                arrayList.add(i);
             }
         }
         return arrayList;
     }
 
     private List<Integer> listedSlots() {
-        ArrayList arrayList = new ArrayList();
+        ArrayList<Integer> arrayList = new ArrayList<>();
         for (int i = 1; i <= ACCOUNTS.length; i++) {
-            if (this.slotChecks.containsKey(Integer.valueOf(i))) {
-                arrayList.add(Integer.valueOf(i));
+            if (this.slotChecks.containsKey(i)) {
+                arrayList.add(i);
             }
         }
         return arrayList;
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void updateSummary() {
+    private void updateSummary() {
         if (this.sending) {
             return;
         }
@@ -804,9 +699,8 @@ public class BroadcastActivity extends Activity {
 
     private void setInputsEnabled(boolean z) {
         this.messageInput.setEnabled(z);
-        Iterator<TextView> it = this.templateChips.iterator();
-        while (it.hasNext()) {
-            it.next().setEnabled(z);
+        for (TextView chip : this.templateChips) {
+            chip.setEnabled(z);
         }
         this.selectAllSwitch.setEnabled(z && this.listedCount > 0);
         boolean z2 = z && this.listedCount > 0 && hasMessage();
@@ -817,7 +711,7 @@ public class BroadcastActivity extends Activity {
     }
 
     private boolean hasMessage() {
-        return (this.messageInput == null || this.messageInput.getText().toString().trim().isEmpty()) ? false : true;
+        return this.messageInput != null && !this.messageInput.getText().toString().trim().isEmpty();
     }
 
     private void startSend() {
@@ -826,12 +720,12 @@ public class BroadcastActivity extends Activity {
         }
         String strTrim = this.messageInput.getText().toString().trim();
         if (strTrim.isEmpty()) {
-            Toast.makeText(this, Lang.tr(this, "Tulis pesan dulu"), 0).show();
+            Toast.makeText(this, Lang.tr(this, "Tulis pesan dulu"), Toast.LENGTH_SHORT).show();
             return;
         }
         List<Integer> listSelectedSlots = selectedSlots();
         if (listSelectedSlots.isEmpty()) {
-            Toast.makeText(this, Lang.tr(this, "Pilih minimal satu akun"), 0).show();
+            Toast.makeText(this, Lang.tr(this, "Pilih minimal satu akun"), Toast.LENGTH_SHORT).show();
         } else {
             startRun(strTrim, listSelectedSlots, false);
         }
@@ -843,7 +737,7 @@ public class BroadcastActivity extends Activity {
         }
         List<Integer> listListedSlots = listedSlots();
         if (listListedSlots.isEmpty()) {
-            Toast.makeText(this, Lang.tr(this, "Belum ada akun yang masuk"), 0).show();
+            Toast.makeText(this, Lang.tr(this, "Belum ada akun yang masuk"), Toast.LENGTH_SHORT).show();
         } else {
             startRun(wakeMessage(), listListedSlots, true);
         }
@@ -899,8 +793,7 @@ public class BroadcastActivity extends Activity {
         return Math.round(f * this.density);
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    class ResultMark extends View {
+    private class ResultMark extends View {
         static final int MODE_FAIL = 2;
         static final int MODE_OK = 0;
         static final int MODE_PARTIAL = 1;
@@ -929,22 +822,14 @@ public class BroadcastActivity extends Activity {
             this.animator = ValueAnimator.ofFloat(0.0f, 1.0f);
             this.animator.setDuration(650L);
             this.animator.setInterpolator(new PathInterpolator(0.22f, 1.0f, 0.36f, 1.0f));
-            this.animator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() { // from class: id.fnatyx.musemulti.BroadcastActivity$ResultMark$$ExternalSyntheticLambda0
-                @Override // android.animation.ValueAnimator.AnimatorUpdateListener
-                public final void onAnimationUpdate(ValueAnimator valueAnimator) {
-                    this.f$0.m31lambda$play$0$idfnatyxmusemultiBroadcastActivity$ResultMark(valueAnimator);
-                }
+            this.animator.addUpdateListener(valueAnimator -> {
+                this.progress = ((Float) valueAnimator.getAnimatedValue()).floatValue();
+                invalidate();
             });
             this.animator.start();
         }
 
-        /* JADX INFO: renamed from: lambda$play$0$id-fnatyx-musemulti-BroadcastActivity$ResultMark, reason: not valid java name */
-        /* synthetic */ void m31lambda$play$0$idfnatyxmusemultiBroadcastActivity$ResultMark(ValueAnimator valueAnimator) {
-            this.progress = ((Float) valueAnimator.getAnimatedValue()).floatValue();
-            invalidate();
-        }
-
-        @Override // android.view.View
+        @Override
         protected void onDetachedFromWindow() {
             if (this.animator != null) {
                 this.animator.cancel();
@@ -953,7 +838,7 @@ public class BroadcastActivity extends Activity {
             super.onDetachedFromWindow();
         }
 
-        @Override // android.view.View
+        @Override
         protected void onDraw(Canvas canvas) {
             int i;
             super.onDraw(canvas);
@@ -1032,8 +917,7 @@ public class BroadcastActivity extends Activity {
         }
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    class CheckView extends View {
+    private class CheckView extends View {
         private boolean checked;
         private final Paint paint;
 
@@ -1053,7 +937,7 @@ public class BroadcastActivity extends Activity {
             }
         }
 
-        @Override // android.view.View
+        @Override
         protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
             float width = getWidth();
@@ -1106,7 +990,7 @@ public class BroadcastActivity extends Activity {
             return this.on;
         }
 
-        @Override // android.view.View
+        @Override
         protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
             float width = getWidth();
